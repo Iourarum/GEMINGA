@@ -1,0 +1,9 @@
+flowchart TB
+  W["Workspace Budget (Rust BudgetInner)<br/>ram ceiling, e.g. 4 GB"] -->|"try_acquire, never waits:<br/>a slice is taken whole or not at all"| S1["Cell 'chip' slice: 1 GB lease"]
+  W --> S2["Cell 'atlas' slice: 1.5 GB lease"]
+  W --> FREE["free: 1.5 GB"]
+  S1 --> B1["the cell's own Budget(ram=1 GB)<br/>every reader in the cell leases from it"]
+  S2 --> B2["Budget(ram=1.5 GB)"]
+  B1 --> L1["leases: one per resident chunk<br/>acquire may wait (backpressure),<br/>fails fast if it can never fit,<br/>released on next(), close, break or Drop"]
+  B2 --> L2["leases"]
+  P["park / suspend(release_reservation=True)"] -.->|"gives the slice back to the workspace"| W

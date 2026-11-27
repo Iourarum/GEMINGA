@@ -1,0 +1,13 @@
+flowchart TB
+  start(["GefFile.read_window(window, bin, genes, budget)"]) --> pick["pick_bin: the level asked for,<br/>or the finest that fits (auto_bin)"]
+  pick --> q{"genes given?"}
+  q -->|yes| gs["gene index → one contiguous slice per gene<br/>(levels are stored in gene order)"]
+  q -->|no| side{"Z-order sidecar<br/>chip.gef.gemidx/ exists?"}
+  side -->|yes| zo["Parquet row groups whose x/y min/max<br/>box meets the window; the rest never read"]
+  side -->|no| full["the whole level in leased row blocks,<br/>filtered to the window<br/>(cost() says: rows kept vs bytes read)"]
+  gs --> lease
+  zo --> lease
+  full --> lease
+  lease["each block: _Hold(budget, tier, bytes) leased BEFORE it is read;<br/>rows kept are leased as they accumulate"]
+  lease --> rec["journal record: file, level, exact window, rows, bytes, seconds"]
+  rec --> out(["dict of int32 arrays: x, y, count (+ gene)"])

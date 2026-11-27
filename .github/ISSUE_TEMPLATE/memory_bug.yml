@@ -1,0 +1,23 @@
+name: Memory bug — peak use exceeded the budget
+description: GEMINGA used more memory than the Budget it was given. This is always a bug.
+labels: ["bug", "memory"]
+body:
+  - type: textarea
+    id: plan
+    attributes: { label: "reader.plan() output" }
+    validations: { required: true }
+  - type: textarea
+    id: stats
+    attributes: { label: "budget.stats() after the failure" }
+    validations: { required: true }
+  - type: input
+    id: rss
+    attributes: { label: "Peak RSS", placeholder: "e.g. 11.2 GB from /usr/bin/time -v" }
+    validations: { required: true }
+  - type: input
+    id: data
+    attributes: { label: "Data shape", placeholder: "e.g. h5ad, 2.1M cells x 33k genes, CSR float32" }
+    validations: { required: true }
+  - type: input
+    id: hw
+    attributes: { label: "Machine", placeholder: "e.g. laptop, 16 GB RAM, no discrete GPU" }

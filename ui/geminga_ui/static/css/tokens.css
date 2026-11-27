@@ -1,0 +1,165 @@
+/* GEMINGA UI — tokens.
+   Ink and paper from the GEMINGA infographic: red, yellow and blue on graph paper, a navy rail.
+   Red is for the budget's warnings and the one primary action on a screen; yellow only ever
+   marks graphics (the active selection, a candidate), never text; blue carries data. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-next.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-next-italic.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  src: url("../fonts/atkinson-mono.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  /* surfaces */
+  --desk: #EEF1F4;
+  --paper: #FFFCF3;
+  --paper-2: #F7F4EA;          /* a paper panel inside a paper panel */
+  --wash: rgba(37, 99, 168, 0.07);
+  --wash-strong: rgba(37, 99, 168, 0.13);
+  /* ink */
+  --ink: #1A1A1A;
+  --ink-2: #4A5260;
+  --muted: #6B7482;
+  --rule: #D9DFE7;
+  --rule-strong: #B9C2CF;
+  /* the rail */
+  --rail: #0B2545;
+  --rail-ink: #E8ECF2;
+  --rail-muted: #8FA3BF;
+  --rail-hover: #14335C;
+  --rail-active: #1D4374;
+  /* the three colours */
+  --red: #E8412F;              /* graphics: the ghost that would not fit, the pulsar */
+  --action: #C4321F;           /* primary buttons and red text: 5.4:1 on paper */
+  --action-ink: #FFFFFF;
+  --blue: #2E77C4;             /* marks */
+  --link: #2563A8;
+  --yellow: #F5C518;           /* graphics only */
+  --focus: #2563A8;
+  /* graph paper */
+  --grid-minor: rgba(46, 119, 196, 0.07);
+  --grid-major: rgba(46, 119, 196, 0.16);
+  /* status (fixed, never themed; always with icon and label) */
+  --good: #0ca30c;
+  --good-text: #006300;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  /* sequential blue, light to dark (dataviz reference ramp) */
+  --seq-100: #cde2fb; --seq-150: #b7d3f6; --seq-200: #9ec5f4; --seq-250: #86b6ef;
+  --seq-300: #6da7ec; --seq-350: #5598e7; --seq-400: #3987e5; --seq-450: #2a78d6;
+  --seq-500: #256abf; --seq-550: #1c5cab; --seq-600: #184f95; --seq-650: #104281;
+  --seq-700: #0d366b;
+  /* ordinal: most -> least (validated --ordinal against the paper surface); the sixth is hollow */
+  --ord-1: #0d366b; --ord-2: #184f95; --ord-3: #256abf; --ord-4: #3987e5; --ord-5: #6da7ec;
+  /* budget strip */
+  --slice-fill: #2E77C4;
+  --slice-bg: #DCE7F4;
+  --slice-edge: #0B2545;
+  --free-bg: repeating-linear-gradient(90deg, transparent 0 7px, rgba(26,26,26,0.06) 7px 8px);
+  /* type */
+  --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 24px;
+  --fs-hero: 44px;
+  --lh: 1.45;
+  /* space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r-chip: 4px; --r-ctl: 6px; --r-panel: 8px;
+  --rail-w: 216px;
+  --strip-h: 64px;
+  --shadow-pop: 0 10px 30px rgba(11, 37, 69, 0.18), 0 2px 6px rgba(11, 37, 69, 0.10);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --desk: #0A1220;
+    --paper: #101B2C;
+    --paper-2: #142238;
+    --wash: rgba(91, 155, 224, 0.10);
+    --wash-strong: rgba(91, 155, 224, 0.18);
+    --ink: #E8ECF2;
+    --ink-2: #A9B4C3;
+    --muted: #8A96A8;
+    --rule: #22314A;
+    --rule-strong: #31435F;
+    --rail: #07101D;
+    --rail-ink: #E8ECF2;
+    --rail-muted: #8A9BB5;
+    --rail-hover: #0F1D33;
+    --rail-active: #17294A;
+    --red: #F05A47;
+    --action: #F05A47;
+    --action-ink: #0A1220;
+    --blue: #5B9BE0;
+    --link: #7DB0EA;
+    --yellow: #F7CD3B;
+    --focus: #7DB0EA;
+    --grid-minor: rgba(91, 155, 224, 0.07);
+    --grid-major: rgba(91, 155, 224, 0.15);
+    --good-text: #0ca30c;
+    --ord-1: #cde2fb; --ord-2: #9ec5f4; --ord-3: #6da7ec; --ord-4: #3987e5; --ord-5: #256abf;
+    --slice-fill: #5B9BE0;
+    --slice-bg: #17294A;
+    --slice-edge: #A9B4C3;
+    --free-bg: repeating-linear-gradient(90deg, transparent 0 7px, rgba(232,236,242,0.07) 7px 8px);
+    --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --desk: #0A1220;
+  --paper: #101B2C;
+  --paper-2: #142238;
+  --wash: rgba(91, 155, 224, 0.10);
+  --wash-strong: rgba(91, 155, 224, 0.18);
+  --ink: #E8ECF2;
+  --ink-2: #A9B4C3;
+  --muted: #8A96A8;
+  --rule: #22314A;
+  --rule-strong: #31435F;
+  --rail: #07101D;
+  --rail-ink: #E8ECF2;
+  --rail-muted: #8A9BB5;
+  --rail-hover: #0F1D33;
+  --rail-active: #17294A;
+  --red: #F05A47;
+  --action: #F05A47;
+  --action-ink: #0A1220;
+  --blue: #5B9BE0;
+  --link: #7DB0EA;
+  --yellow: #F7CD3B;
+  --focus: #7DB0EA;
+  --grid-minor: rgba(91, 155, 224, 0.07);
+  --grid-major: rgba(91, 155, 224, 0.15);
+  --good-text: #0ca30c;
+  --ord-1: #cde2fb; --ord-2: #9ec5f4; --ord-3: #6da7ec; --ord-4: #3987e5; --ord-5: #256abf;
+  --slice-fill: #5B9BE0;
+  --slice-bg: #17294A;
+  --slice-edge: #A9B4C3;
+  --free-bg: repeating-linear-gradient(90deg, transparent 0 7px, rgba(232,236,242,0.07) 7px 8px);
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+}

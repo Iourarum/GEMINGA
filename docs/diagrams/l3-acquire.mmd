@@ -1,0 +1,13 @@
+flowchart LR
+  acc(["an accession, a DOI, a URL"]) --> cls["classify()<br/>sra_run, geo_series, bioproject,<br/>arrayexpress, cngb, ega_*, dbgap,<br/>zenodo_doi, figshare_doi, openneuro, s3, url…"]
+  cls --> res["resolve() → Routes<br/>(never raises: an unreachable archive<br/>becomes a 'manual' route, not 'missing')"]
+  res --> r1["ena-http / ena-ftp / ena-aspera<br/>(ENA filereport: files, bytes, md5)"]
+  res --> r2["aws-odp / sra-prefetch<br/>(SRA open data, NCBI tools)"]
+  res --> r3["geo-ftp, generic-http<br/>(GEO suppl/, BioStudies, Zenodo,<br/>figshare, CNGB, STOmics)"]
+  res --> r4["ega / dbgap<br/>needs_auth: a DAC first"]
+  res --> r5["aws-requester / gcp-requester<br/>metered egress"]
+  r1 & r2 & r3 & r4 & r5 --> plan["plan() → AcquisitionPlan<br/>files, total_bytes, cheapest_cost,<br/>streamable, best route"]
+  plan --> peek["peek(): a Range read of the first<br/>bytes — is it what you think?"]
+  plan --> fetch["fetch(): the command for the best tool<br/>(curl, ascp, aws, prefetch, kaggle…)"]
+  plan --> inplace["or read in place:<br/>Dataset.from_urls, RemoteFile, open_remote_gef"]
+  acc --> look["look_up() — is it real?<br/>GEO text record, ENA XML, BioStudies,<br/>DataCite + doi.org, CELLxGENE, HCA"]

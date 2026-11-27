@@ -1,0 +1,17 @@
+name: Format request
+description: A format GEMINGA should be able to stream but cannot yet.
+labels: ["enhancement", "format"]
+body:
+  - type: input
+    id: format
+    attributes: { label: "Format", placeholder: "e.g. BAM/CRAM, 10x .h5, OME-NGFF v0.5, GEF" }
+    validations: { required: true }
+  - type: textarea
+    id: chunking
+    attributes:
+      label: "What is the natural chunk?"
+      description: "Records? Row blocks? Tiles? Is there an index or footer that lets us plan without reading everything?"
+    validations: { required: true }
+  - type: input
+    id: size
+    attributes: { label: "Typical size in your work", placeholder: "e.g. 40-200 GB per run" }

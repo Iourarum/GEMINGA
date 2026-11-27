@@ -1,0 +1,37 @@
+flowchart LR
+  subgraph PAGE["The page (static/)"]
+    direction TB
+    main["main.js<br/>shell, rail, routes, global keys"]
+    apijs["api.js<br/>fetch + X-Geminga-UI, EventSource,<br/>waitJob, abort on leaving a screen"]
+    screens["screens/*.js<br/>home, datasets, map, rows, image, volume,<br/>sequence, study, peek, inventory, fetch,<br/>console, journal, library, catalog, gpu, jobs"]
+    gfx["gfx/<br/>webgpu.js, webgl2.js, renderer, colormaps"]
+    frame["frame.js<br/>GMF1 decode (raw, bitpack)"]
+  end
+  subgraph SERVER["The server (geminga_ui/)"]
+    direction TB
+    server["server.py<br/>ThreadingHTTPServer, token cookie,<br/>Host check, CSRF header, SSE"]
+    api["api/*.py<br/>one module per screen family"]
+    session["session.py<br/>Workspace, datasets d1, d2…,<br/>catalog, library, journal"]
+    jobs["jobs.py<br/>pools: general 2, transfer 2, console 4"]
+    bus["bus.py<br/>topics: budget, job, dataset,<br/>journal, notice, console"]
+    datasets["datasets.py<br/>a Cell + what screens ask of it"]
+    peek["peek/<br/>head and tail of anything, local or remote"]
+    console["console.py + tools.py"]
+    doors["flight.py (gRPC), mcp.py (stdio)"]
+  end
+  main --> screens
+  screens --> apijs
+  screens --> gfx
+  apijs --> frame
+  apijs <-->|HTTP| server
+  server --> api
+  api --> session
+  api --> jobs
+  api --> peek
+  api --> console
+  session --> datasets
+  session --> bus
+  jobs --> bus
+  console --> bus
+  doors --> console
+  bus -->|"text/event-stream"| apijs

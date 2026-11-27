@@ -1,0 +1,35 @@
+flowchart TB
+  subgraph SETUP["Setting a catalog up"]
+    scan["Catalog.scan(folder)<br/>python -m geminga.catalog scan<br/>walks; a bundle folder is one dataset"]
+    sheet["Catalog.import_sheet(csv)<br/>facets typed in a spreadsheet"]
+    opened["a dataset is opened<br/>Catalog.ensure(target)"]
+  end
+  meta["metadata.extract_metadata(path)<br/>headers, footers, sidecars only<br/>counts, columns, voxel size, genome,<br/>instrument, accessions in the path"]
+  prof["profile(path)<br/>ranked assay hypotheses<br/>(optional, looks at content)"]
+  cat[("catalog.jsonl<br/>one entry per dataset:<br/>summary, facets (yours or the file's),<br/>projects, accessions, dataset_key")]
+  scan --> meta
+  opened --> meta
+  scan -.->|profile=True| prof
+  meta --> cat
+  prof --> cat
+  sheet --> cat
+
+  subgraph USE["Using a dataset"]
+    proj["use_project('glioma-atlas')<br/>GEMINGA_PROJECT, in_project()"]
+    read["a reader hands out a piece<br/>load / chunks / read_window / rasterize"]
+    note["Journal.note(dataset, text, window=, where=)<br/>Journal.annotate(record, text)"]
+  end
+  jr[("journal.jsonl<br/>one record per piece:<br/>t, op, dataset key, window, level,<br/>where, genes, project, id, ref")]
+  proj --> read
+  read -->|"journal.record()"| jr
+  note --> jr
+
+  subgraph ASK["Asking where you were"]
+    trail["Journal.trail(dataset) → AccessTrail<br/>visits, places, notes, last_place()"]
+    projects["Journal.projects() → ProjectTrail<br/>which datasets, how much, when"]
+    replay["Journal.replay(entry)<br/>the same window, reopened"]
+  end
+  jr --> trail
+  jr --> projects
+  jr --> replay
+  cat <-->|"dataset_key = blake2b(path, size)"| jr

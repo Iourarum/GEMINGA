@@ -1,0 +1,125 @@
+# GEMINGA
+
+> GEMINGA streams, inspects and catalogs very large omics and imaging datasets (GEF/GEM, h5ad, 10x, Parquet, Arrow, FASTQ, VCF, BAM, TIFF/OME-TIFF, Zarr, NIfTI, DICOM) on small machines, under a hard RAM/VRAM budget. Python package `geminga` (Rust core), optional browser interface `geminga-ui`, R client. This file is written for language models: it is the shortest accurate map of the library.
+
+Rules a model should follow when writing GEMINGA code:
+
+- Never load a whole dataset to learn about it. `g.extract_metadata(path)` reads headers only and is instant at any size.
+- Open with a budget (`g.Budget(ram="2GB")`), ask the cost before loading (`v.cost()`), and stream with `v.chunks()` when `v.load()` would not fit. A load that does not fit raises `g.CostError` whose message says what to change; it never swaps or crashes.
+- A window is half-open and in the dataset's own coordinates: `(first, last)` records for tables and reads, `(x0, x1, y0, y1)` for spatial maps.
+- Do not invent accessions. `g.look_up("GSE131928")` asks the archive; `state == "missing"` means it does not exist.
+- Paths in examples are placeholders. Ask the person for theirs, or use the tools below to look.
+
+## If you can call tools
+
+`geminga.llm` gives a model eleven tools (list_datasets, describe_file, peek, catalog_search, dataset_trail, journal_search, datasets_in_text, look_up_accessions, write_note, catalog_annotate, catalog_scan) in OpenAI, Anthropic and MCP shapes. They never raise (failures are `{"error", "hint"}`), answers are capped, and paths are confined to the folders the person allows.
+
+```python
+import geminga as g
+
+box = g.llm.ToolBox(roots=["."])                 # folders a model may read; read-only by default
+tools = box.tools("openai")                      # or "anthropic", "mcp", "json"
+print(box.call("list_datasets", {}))             # run a tool yourself: a small dict comes back
+print(box.call("describe_file", {"path": "cells.h5ad"})["holds"])
+print(box.system_prompt()[:80])                  # what to tell the model about the tools
+# box.run(complete, messages) is the whole loop: complete(messages, tools) calls the model
+```
+
+MCP server for Claude Desktop, Claude Code, Cursor, Zed: `python -m geminga.llm --root /path/to/data mcp` (add `--write` for notes and catalog edits, `--network` for archive lookups).
+
+## What a file holds, without reading it
+
+```python
+import geminga as g
+
+m = g.extract_metadata("cells.h5ad")
+print(m["container"], m["shape"])                # "h5ad" {"n_obs": ..., "n_vars": ...}
+print(list(m["fields"]["obs_columns"]))          # every column; categoricals list their categories
+print(m["facets"], m["accessions"])              # what the file states; accessions named in its path
+```
+
+## Open, ask the cost, read a window
+
+```python
+import geminga as g
+
+b = g.Budget(ram="512MB")
+v = g.view("table.parquet", budget=b)            # also .h5ad, .gef, .fastq[.gz], .arrow, .tif, .zarr, URLs
+v.select(0, 1000)                                # records 0..999
+cost = v.cost()                                  # {"fits_whole": bool, "peak_bytes": ..., ...}
+if cost["fits_whole"]:
+    part = v.load()
+else:
+    for chunk in v.chunks():                     # bounded streaming; each chunk fits the budget
+        pass
+```
+
+## Catalog: what data exists, and what each is
+
+```python
+import geminga as g
+
+cat = g.Catalog("catalog.jsonl")                 # g.catalog() is the person's own (~/.geminga)
+rep = cat.scan(".", project="pilot")             # every dataset under a folder, from headers
+print(rep.line())
+e = cat.get(cat.key_for("cells.h5ad"))
+print(e.key, e.summary, e.facets, e.projects)
+cat.annotate(e.key, facets={"tissue": "cortex"}) # a facet a person sets is never overwritten
+hits = cat.find("cortex")
+```
+
+Facets are exactly: organism, tissue, assay, disease, sample, donor, condition, platform.
+
+## Journal: where a dataset was read, notes, projects
+
+```python
+import geminga as g
+
+j = g.Journal("journal.jsonl")                   # g.journal() is the person's own
+g.use_project("pilot")                           # every read from now on is filed under it
+j.note("cells.h5ad", "cluster 3 looks like doublets", window=[0, 500])
+j.note("cells.h5ad", "use as reference")         # about the dataset as a whole
+t = j.trail("cells.h5ad")                        # visits, places, notes
+print(t.n, t.projects, [p.text for p in t.places()])
+print(t.last_place())                            # None until something was read
+g.use_project("")
+```
+
+Every piece a reader hands out is recorded with: time, dataset key, `window`, `level` (resolution), `where` (coordinates a window cannot hold, e.g. `{"axis": 2, "index": 88}` or `{"locus": "chr7:55019017-55211628"}`), `genes`, `project`, and an `id` notes can point at (`j.annotate(id, text)`).
+
+## Datasets named in text, and checking them
+
+```python
+import geminga as g
+
+leads = g.datasets_in("We reanalysed GSE131928 (human glioblastoma, Smart-seq2).")
+print(leads[0].accessions[0].id, leads[0].organism)
+# g.check_leads(leads) asks each archive (network): found / differs / missing / private / unknown
+```
+
+## Command line
+
+- `python -m geminga.metadata FILE` — what a file says about itself
+- `python -m geminga.catalog scan FOLDER --project NAME` | `list` | `show KEY` | `export sheet.csv` | `import sheet.csv` | `compact`
+- `python -m geminga.journal trail FILE` | `projects` | `note FILE "text" --window 0,100`
+- `python -m geminga.llm list` | `tools --format openai` | `prompt` | `call NAME '{json}'` | `mcp`
+- `python -m geminga.lookup GSE131928` — one archive record
+- `geminga-ui` — the interface (Open datasets, Catalog, Trail, Console, in-app Docs)
+
+## Docs
+
+- [Managing datasets: catalog, projects, trails](docs/datasets.md)
+- [Working with language models](docs/llm.md)
+- [Workspaces and budgets](docs/workspace.md)
+- [The journal](docs/journal.md)
+- [Datasets from a conversation](docs/mentions.md)
+- [The maintainer's map (architecture)](docs/architecture.md)
+- [DIY: changing GEMINGA by hand](docs/diy.md)
+- [The interface](docs/ui.md)
+
+## Common mistakes
+
+- Calling `anndata.read_h5ad` or `pandas.read_parquet` on a file that may not fit: use `g.view` and a budget.
+- Treating `v.load()` failing as a bug: read the `CostError`, narrow the window (`v.select`), lower the resolution (`v.auto_zoom()`), or stream (`v.chunks()`).
+- Passing a URL to the `geminga.llm` tools: they read local files under the allowed folders only.
+- Guessing a catalog facet. Leave it empty unless the file or the person states it.

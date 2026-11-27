@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  participant You as You (Console screen)
+  participant API as api/console.py
+  participant C as Console.send (console.py), lane "console"
+  participant M as Model API (OpenAI-compatible or Anthropic)
+  participant T as tools.call (tools.py)
+  participant K as Conversation basket
+  You->>API: POST …/messages {text}
+  API->>C: send() → a job
+  C->>K: datasets_in(your text) → basket, source "you"
+  loop up to max_steps rounds
+    C->>M: messages (window of history) + tool schemas, stream=true
+    M-->>C: SSE: text deltas, tool calls in pieces
+    C-->>You: bus "console": delta (coalesced ~50 ms)
+    alt the model called tools
+      C->>T: keep_datasets / find_datasets / check_accessions / look_inside …
+      T->>K: kept, checked (sources "model", "tool")
+      T-->>C: JSON result (cut at 12 KB)
+      C-->>You: bus: tool, tool_result, basket
+    else no tool calls
+      C->>C: stop
+    end
+  end
+  C->>K: datasets_in(the model's whole answer) → basket, source "model"
+  C-->>You: bus: done → the page re-reads the conversation

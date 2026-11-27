@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geminga-ui"
+version = "0.9.0"
+description = "A local web interface for GEMINGA: open large omics datasets under a memory budget, look inside any dataset (head and tail of single-cell, CITE-seq, spatial and sequencing files, locally or where they sit), explore Stereo-seq and Visium maps on the GPU, align brain scans over time and follow their lesions, read an inventory of datasets from Excel, fetch by any route including IBM Aspera."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Sebastian SURNAME" }]
+dependencies = ["geminga>=0.22", "numpy>=1.22"]
+keywords = ["spatial transcriptomics", "Stereo-seq", "single cell", "CITE-seq", "memory budget", "WebGPU", "omics", "out-of-core", "MRI", "registration", "multiple sclerosis", "lesions", "Aspera"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: Apache Software License",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+  "Environment :: Web Environment",
+]
+
+[project.optional-dependencies]
+# what the screens use from the core's own extras
+all = ["geminga[all]", "openpyxl", "defusedxml", "tifffile", "zarr", "pillow", "pyarrow", "h5py", "keyring"]
+# the Console's model keys in the system's keychain rather than a file
+keychain = ["keyring"]
+test = ["pytest>=7", "anndata", "nibabel", "tifffile", "scipy", "h5py", "wgpu>=0.18", "playwright"]
+
+[project.scripts]
+geminga-ui = "geminga_ui.cli:main"
+geminga-peek = "geminga_ui.peek.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OWNER/geminga"
+Documentation = "https://geminga.readthedocs.io/en/latest/ui.html"
+
+[tool.setuptools]
+packages = ["geminga_ui", "geminga_ui.api", "geminga_ui.peek"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+geminga_ui = ["static/*", "static/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

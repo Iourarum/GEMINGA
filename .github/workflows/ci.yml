@@ -1,0 +1,146 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: test (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # pysam brings htslib: the genomics tests then compare indexes and regions with it
+      - run: pip install maturin pytest numpy pyarrow h5py scipy tifffile zarr anndata matplotlib polars nibabel pydicom pysam
+      - run: maturin develop --release
+      # every fixture the suite reads, at the sizes the tests were calibrated on
+      - run: python examples/make_omics_fixtures.py fixtures
+      - run: python examples/make_adapter_fastq.py fixtures/reads_adapters.fastq
+      - run: python examples/make_stereoseq_fixtures.py fixtures
+      - run: python examples/make_glioma_fixtures.py fixtures/glioma
+      - run: python examples/make_ms_fixtures.py fixtures/ms
+      - run: python examples/make_glioma_phantom.py fixtures/gbm
+      - run: python examples/make_culture_timeseries.py fixtures/culture.parquet
+      - run: pytest -q tests
+      - name: budget must never be exceeded
+        run: python examples/all_formats.py fixtures
+
+  ui:
+    name: interface (py3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: pip install maturin
+      - run: maturin build --release --out dist && pip install dist/*.whl
+      - run: pip install "./ui[all,test]"
+      - run: python -m playwright install --with-deps chromium
+      - run: pytest -q ui/tests
+
+  r:
+    name: R client
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: pip install maturin
+      - run: maturin build --release --out dist && pip install dist/*.whl ./ui
+      - uses: r-lib/actions/setup-r@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          working-directory: clients/r/geminga
+          extra-packages: any::rcmdcheck
+      - uses: r-lib/actions/check-r-package@v2
+        env: { GEMINGA_TEST_PYTHON: python }
+        with:
+          working-directory: clients/r/geminga
+          args: 'c("--no-manual")'
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --lib          # the governor's and the trigram index's own unit tests
+      - run: pipx install ruff && ruff check python examples ui/geminga_ui ui/tests
+
+  wheels:
+    name: wheels (${{ matrix.os }}, py${{ matrix.python }})
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-latest is Apple Silicon and macos-15-intel the last Intel image (macos-13 was
+        # retired in December 2025): both, because most PhD laptops are one or the other and a
+        # wheel that needs a Rust toolchain is no wheel.
+        os: [ubuntu-latest, macos-latest, macos-15-intel, windows-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: build
+          args: --release --out dist --interpreter python${{ matrix.python }}
+          manylinux: auto
+      # a wheel is only a wheel if it imports where it was built
+      - name: import the wheel
+        shell: bash
+        run: |
+          pip install --find-links dist --no-index geminga || pip install dist/*.whl
+          python -c "import geminga as g; print(g.__version__, g.Budget(ram='64MB'))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}-py${{ matrix.python }}
+          path: dist
+
+  sdist:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with: { command: sdist, args: --out dist }
+      - run: pip install build && python -m build --wheel --outdir dist ui
+      - uses: actions/upload-artifact@v4
+        with: { name: sdist-and-ui, path: dist }
+
+  release:
+    name: GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, ui, wheels, sdist]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: attach the wheels to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(awk '/^## /{n++} n==1' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" dist/* --title "GEMINGA $GITHUB_REF_NAME" --notes "$notes"

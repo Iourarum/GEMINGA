@@ -1,0 +1,54 @@
+flowchart TB
+  subgraph L6["Out: handing results on"]
+    direction LR
+    handoff["handoff<br/>Parquet/Arrow harvest + manifest"]
+    ngff["ngff<br/>OME-Zarr export"]
+    prep["prep<br/>QC, HVG, PCA out of core"]
+    frames["frames<br/>polars layer"]
+  end
+  subgraph L5["Getting data and knowing what it is"]
+    direction LR
+    acquire["acquire<br/>classify, resolve, plan, fetch"]
+    remote["remote<br/>list_tree, RemoteFile, open_remote_gef"]
+    orchestrate["orchestrate + harmonize<br/>sheets → pieces → resolved"]
+    mentions["mentions, lookup, topics<br/>chats → leads → checked → LDA"]
+    profile["profile<br/>what is this file?"]
+  end
+  subgraph L4["Records"]
+    direction LR
+    journal["journal<br/>every window read (JSONL)"]
+    catalog["catalog<br/>what datasets exist where"]
+    library["library + selections<br/>what you flagged and why"]
+  end
+  subgraph L3["Navigation, storage, devices"]
+    direction LR
+    workspace["workspace<br/>Workspace, Cell slices"]
+    explorer["explorer + render + stage<br/>interactive rules, pictures, wgpu"]
+    gefindex["gefindex<br/>Z-order sidecar for GEF windows"]
+    staging["staging + vault<br/>bounded regions from slow disks"]
+    codec["codec<br/>bitpack/row-delta compressed store"]
+    devreserve["devices + reserve<br/>where bytes land, shared GPU slices"]
+  end
+  subgraph L2["Views: cost before load"]
+    direction LR
+    view["view<br/>View, RowView, SeqView, ImageView,<br/>CostError, the memory contract"]
+  end
+  subgraph L1["Readers: plan, lease, read, release"]
+    direction LR
+    formats["formats<br/>H5adReader, ArrowIPC, TIFF/Zarr tiles"]
+    tenx["tenx<br/>Cell Ranger h5, mtx, multiome"]
+    stereoseq["stereoseq<br/>GefFile, GEM views"]
+    neuro["neuro<br/>NIfTI, DICOM volumes"]
+    genomics["genomics<br/>BGZF, tabix, CSI, BAI, BAM, VCF"]
+    obsm["obsm<br/>embedding blocks"]
+  end
+  subgraph L0["The Rust core: geminga._core"]
+    direction LR
+    core["Budget / Lease · Dataset (Parquet) · FastxStream · GemStream · SeqIndex · GemIndex · TrigramIndex"]
+  end
+  L6 --> L2
+  L5 --> L1
+  L4 --> L0
+  L3 --> L2
+  L2 --> L1
+  L1 --> L0

@@ -1,0 +1,158 @@
+/* GEMINGA UI — the sky (Home's star chart of your datasets), plates and the gallery.
+   Light: a printed star atlas — ink stars on paper, declination arcs in the graph paper's blue.
+   Dark: a night sky — luminous stars over the rail's navy. Red rings what is open (the pulsar's
+   red), yellow haloes what is picked (yellow marks only the active selection). */
+
+.sky-section .section-head { margin-bottom: 4px; }
+.sky-caption { margin: 0 0 var(--s3); color: var(--ink-2); font-size: var(--fs-sm); }
+
+.sky {
+  --sky-star: var(--rail);
+  --sky-dim: var(--muted);
+  --sky-line: var(--blue);
+  --sky-grat: var(--grid-major);
+  --sky-label: var(--ink-2);
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-panel);
+  overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sky {
+    --sky-star: #F2F5FA; --sky-dim: rgba(232, 236, 242, 0.55); --sky-line: #5B9BE0;
+    --sky-grat: rgba(91, 155, 224, 0.11); --sky-label: #A9B4C3;
+  }
+}
+:root[data-theme="dark"] .sky {
+  --sky-star: #F2F5FA; --sky-dim: rgba(232, 236, 242, 0.55); --sky-line: #5B9BE0;
+  --sky-grat: rgba(91, 155, 224, 0.11); --sky-label: #A9B4C3;
+}
+
+.sky-chart { min-height: 300px; }
+.sky-chart svg { display: block; width: 100%; height: auto; outline: none; }
+.sky-chart svg:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+.sky-chart svg.pointing { cursor: pointer; }
+
+.sky-bg { fill: var(--paper); }
+.sky .grat { fill: none; stroke: var(--sky-grat); stroke-width: 1; }
+.sky .link { stroke: var(--sky-line); stroke-width: 1; stroke-linecap: round; }
+.sky .link.folder { stroke-opacity: 0.55; }
+.sky .link.kind { stroke-opacity: 0.4; stroke-dasharray: 1 5; stroke-width: 1.3; }
+
+.sky .star .core { fill: var(--sky-star); fill-opacity: var(--b, 1); }
+.sky .star .glow { display: none; }
+.sky .star.never .core { fill: var(--paper); fill-opacity: 1; stroke: var(--sky-dim); stroke-width: 1; }
+.sky .star .ring { fill: none; stroke: var(--red); stroke-width: 1.7; }
+.sky .halo { fill: none; stroke: var(--yellow); stroke-width: 3; }
+.sky .focus { fill: none; stroke: var(--focus); stroke-width: 1.5; stroke-dasharray: 3 3; }
+
+.sky .glabel { font-size: 13px; }
+.sky .glabel .gname { font-style: italic; fill: var(--sky-label); }
+.sky .glabel .gcount { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sky .slabel { font-family: var(--mono); font-size: 11px; fill: var(--sky-label); }
+
+/* the night: a gradient towards the horizon, stars that glow */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sky-bg { fill: url(#sky-night); }
+  :root:not([data-theme="light"]) .sky .star .glow { display: inline; fill: url(#sky-glow); color: #9CC3F2; opacity: calc(var(--b, 1) * 0.9); }
+  :root:not([data-theme="light"]) .sky .star.never .core { fill: transparent; }
+}
+:root[data-theme="dark"] .sky-bg { fill: url(#sky-night); }
+:root[data-theme="dark"] .sky .star .glow { display: inline; fill: url(#sky-glow); color: #9CC3F2; opacity: calc(var(--b, 1) * 0.9); }
+:root[data-theme="dark"] .sky .star.never .core { fill: transparent; }
+.sky .night-top { stop-color: #050C17; }
+.sky .night-low { stop-color: #13284A; }
+
+/* the one orchestrated moment: the brightest stars first, then the lines, then the names */
+.sky svg.intro .star > * {
+  animation: sky-star-in 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+  transform-box: fill-box; transform-origin: center;
+}
+.sky svg.intro .link.folder {
+  stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len);
+  animation: sky-draw 640ms ease-out forwards; animation-delay: var(--d, 700ms);
+}
+.sky svg.intro .link.kind, .sky svg.intro .labels { animation: sky-fade 520ms ease-out both; animation-delay: 1250ms; }
+@keyframes sky-star-in {
+  0% { opacity: 0; transform: scale(0.2); }
+  60% { opacity: 1; transform: scale(1.35); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes sky-draw { to { stroke-dashoffset: 0; } }
+@keyframes sky-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* the picked star's card */
+.sky-card {
+  position: absolute; top: 12px; right: 12px; width: 252px;
+  background: var(--paper); border: 1px solid var(--rule-strong); border-radius: var(--r-panel);
+  box-shadow: var(--shadow-pop); padding: 10px 12px 12px; display: grid; gap: 6px;
+}
+.sky-card[hidden] { display: none; }
+.sky-card.left { right: auto; left: 12px; }
+.sky-card .plate { margin-bottom: 2px; }
+.sky-card .sky-name { margin: 2px 0 0; font-size: var(--fs-md); overflow-wrap: anywhere; padding-right: 22px; }
+.sky-card p { margin: 0; }
+.sky-close { position: absolute; top: 6px; right: 6px; z-index: 1; }
+.sky-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sky-empty {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+  padding: var(--s5); color: var(--ink-2); gap: var(--s2);
+}
+.sky-empty h3 { margin: 0; color: var(--ink); }
+
+/* what the marks mean */
+.sky-legend {
+  list-style: none; margin: var(--s2) 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 6px var(--s5); font-size: var(--fs-xs); color: var(--muted);
+}
+.sky-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.sky-legend .lg-group { display: inline-flex; }
+.sky-legend .lg circle { fill: var(--rail); }
+.sky-legend .lg.b1 circle { fill-opacity: 1; }
+.sky-legend .lg.b2 circle { fill-opacity: 0.75; }
+.sky-legend .lg.b3 circle { fill-opacity: 0.55; }
+.sky-legend .lg.never circle { fill: none; stroke: var(--muted); stroke-width: 1; }
+.sky-legend .lg.open .ring { fill: none; stroke: var(--red); stroke-width: 1.7; }
+.sky-legend .lg .link { stroke: var(--blue); stroke-opacity: 0.6; stroke-width: 1.2; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sky-legend .lg circle { fill: #F2F5FA; }
+}
+:root[data-theme="dark"] .sky-legend .lg circle { fill: #F2F5FA; }
+:root[data-theme="dark"] .sky-legend .lg.never circle, :root[data-theme="dark"] .sky-legend .lg.open .ring { fill: none; }
+
+@media (max-width: 640px) {
+  .sky-card { position: static; width: auto; margin: 0 var(--s3) var(--s3); box-shadow: none; }
+}
+
+/* ---------------------------------------------------------------- plates */
+.plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: var(--s5) var(--s4); }
+.plate { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.plate-pic {
+  aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden;
+  border: 1px solid var(--rule); border-radius: var(--r-ctl);
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.plate-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.plate-pic img.pixelated { image-rendering: pixelated; }
+.plate-glyph { color: var(--rule-strong); display: none; }
+.plate-pic.blank .plate-glyph { display: inline-flex; }
+.plate-pic.blank img { display: none; }
+.plate-link { display: block; border-radius: var(--r-ctl); }
+.plate-link:hover .plate-pic { border-color: var(--rule-strong); }
+.plate-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.plate figcaption { display: grid; gap: 4px; min-width: 0; }
+.plate-name { font-weight: 600; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; color: var(--ink); }
+.plate-name.linklike { font: inherit; font-weight: 600; font-size: var(--fs-sm); background: none; border: 0; padding: 0; cursor: pointer; }
+.plate-name.linklike:hover { text-decoration: underline; }
+.plate-meta { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: var(--fs-xs); flex-wrap: wrap; min-width: 0; }
+.plate-actions { display: flex; gap: var(--s1); flex-wrap: wrap; }
+.plate.selected .plate-pic { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
+
+/* the gallery on Datasets */
+.ds-gallery { padding: 2px; }
+.ds-gallery .plates { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); }

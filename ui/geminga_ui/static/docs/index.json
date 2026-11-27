@@ -1,0 +1,110 @@
+{
+ "pages": [
+  {
+   "id": "start",
+   "file": "start.md",
+   "title": "Start here",
+   "group": "Using GEMINGA",
+   "summary": "The interface in ten minutes, in eight steps",
+   "words": 863,
+   "sha": "73a69871cbbfcb00"
+  },
+  {
+   "id": "ui",
+   "file": "ui.md",
+   "title": "The interface, screen by screen",
+   "group": "Using GEMINGA",
+   "summary": "Every screen and what each control does",
+   "words": 6832,
+   "sha": "752d49daedb8b490"
+  },
+  {
+   "id": "datasets",
+   "file": "datasets.md",
+   "title": "Managing datasets",
+   "group": "Using GEMINGA",
+   "summary": "The catalog, what a file says, projects, and where you were",
+   "words": 3300,
+   "sha": "6b77f9424e74c6a5"
+  },
+  {
+   "id": "llm",
+   "file": "llm.md",
+   "title": "Working with language models",
+   "group": "Using GEMINGA",
+   "summary": "Tools a model can call, MCP, and the cheat sheet",
+   "words": 1333,
+   "sha": "b6ad6a759d75ed0f"
+  },
+  {
+   "id": "mentions",
+   "file": "mentions.md",
+   "title": "Datasets from a conversation",
+   "group": "Using GEMINGA",
+   "summary": "Pick up accessions from a chat, check them, group them",
+   "words": 911,
+   "sha": "533256635d455004"
+  },
+  {
+   "id": "journal",
+   "file": "journal.md",
+   "title": "The journal",
+   "group": "Reference",
+   "summary": "Every piece read: the record, search, replay",
+   "words": 1620,
+   "sha": "903b5e5421d3c5d3"
+  },
+  {
+   "id": "workspace",
+   "file": "workspace.md",
+   "title": "Workspaces and budgets",
+   "group": "Reference",
+   "summary": "Slices, cells, and the ceiling, from Python",
+   "words": 1441,
+   "sha": "c627c02343ef72ee"
+  },
+  {
+   "id": "architecture",
+   "file": "architecture.md",
+   "title": "The maintainer's map",
+   "group": "Changing GEMINGA",
+   "summary": "How it is built, at four levels of detail",
+   "words": 10391,
+   "sha": "1daef6e4aa25e432"
+  },
+  {
+   "id": "diy",
+   "file": "diy.md",
+   "title": "DIY: change it yourself",
+   "group": "Changing GEMINGA",
+   "summary": "Fourteen exercises, from a facet spelling to a Rust function",
+   "words": 5053,
+   "sha": "bf7575ea0e30ff99"
+  }
+ ],
+ "images": [
+  "architecture/budget-nesting.svg",
+  "architecture/l0-pipeline.svg",
+  "architecture/l1-parts.svg",
+  "architecture/l2-llm.svg",
+  "architecture/l2-python.svg",
+  "architecture/l2-rust.svg",
+  "architecture/l2-ui.svg",
+  "architecture/l3-acquire.svg",
+  "architecture/l3-console.svg",
+  "architecture/l3-dataset-memory.svg",
+  "architecture/l3-frame.svg",
+  "architecture/l3-gef.svg",
+  "architecture/l3-parquet.svg",
+  "architecture/resident-set.svg",
+  "console.png",
+  "guide-docs-diy.png",
+  "guide-help.png",
+  "guide-home.png",
+  "many-catalog.png",
+  "many-projects.png",
+  "many-trail.png",
+  "many-workspace-parked.png",
+  "many-workspace-phone.png"
+ ]
+}

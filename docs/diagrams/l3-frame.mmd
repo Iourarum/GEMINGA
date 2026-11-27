@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  participant Scr as map screen (screens/map.js)
+  participant API as api/maps.py
+  participant DS as datasets.py: Dataset (a Cell)
+  participant Nav as explorer rules (policy, bins)
+  participant GEF as GefFile.read_window under the cell's Budget
+  participant Fr as frames.py: GMF1
+  Scr->>API: GET frame?window=…&genes=…&codec=auto
+  API->>DS: with ds.lock
+  DS->>Nav: which bin fits the point cap and the slice?
+  Nav-->>DS: bin, stride, what-if price
+  DS->>GEF: read_window(window, bin, genes)
+  GEF-->>DS: x, y, count (leased under the cell)
+  DS->>Fr: header JSON + arrays, raw on localhost, bitpack across a network
+  Fr-->>Scr: bytes (application/octet-stream)
+  Scr->>Scr: frame.js decodes with the WGSL bitpack kernel (WebGPU) or its JS port
+  Scr->>Scr: renderer draws points, and the budget strip follows SSE "budget"

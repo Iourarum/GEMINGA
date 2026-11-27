@@ -1,0 +1,176 @@
+/* GEMINGA UI — Look inside: a dataset's first or last records.
+   The one strong element is the counts sheet: a corner of the matrix on graph paper, zeros as
+   dots, counts washed in the data blue by their size. Everything around it stays quiet. */
+
+.peek-form { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; margin-bottom: var(--s5); }
+.peek-form .input { width: 100%; }
+.peek-form .select { width: auto; }
+
+.peek-empty { max-width: 72ch; color: var(--ink-2); }
+.peek-recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.peek-recent a { font-size: 13px; overflow-wrap: anywhere; }
+
+.peek { display: grid; gap: var(--s4); }
+.peek-head h2 { font-size: var(--fs-xl); line-height: 1.2; margin: 0 0 4px; overflow-wrap: anywhere; }
+.peek-what { margin: 0; max-width: 78ch; color: var(--ink-2); }
+.peek-meta { margin-top: var(--s2); gap: var(--s2) var(--s3); }
+.peek-meta .mono { overflow-wrap: anywhere; min-width: 0; }
+.peek-parts { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+
+.peek-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0; margin: 0;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-panel); overflow: hidden; }
+.peek-facts > div { padding: 8px 12px; min-width: 0; box-shadow: 1px 0 0 var(--rule), 0 1px 0 var(--rule); }
+.peek-facts dt { font-size: var(--fs-xs); color: var(--muted); }
+.peek-facts dd { margin: 2px 0 0; font-size: 14px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.peek-block { min-width: 0; }
+.peek-block-head { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s2); }
+.peek-block-head h3 { font-size: 15px; margin: 0; }
+
+/* tables: row positions in a quiet gutter, column types under their names */
+.peek-table table.t th { vertical-align: bottom; }
+.peek-table table.t th small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; }
+.peek-table td.rn, .peek-table th.rn { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; width: 1%; white-space: nowrap; font-size: 12px; }
+.peek-table th.ix { text-align: left; font-family: var(--mono); font-size: 12.5px; font-weight: 600; white-space: nowrap; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }
+.peek-table td { max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the counts sheet */
+.peek-matrix-wrap { overflow: auto; border: 1px solid var(--rule); border-radius: var(--r-panel);
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 12px 12px; }
+table.peek-matrix { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; font-size: 13px; }
+.peek-matrix th, .peek-matrix td { border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule); }
+.peek-matrix thead th { position: sticky; top: 0; background: var(--paper); z-index: 1; }
+.peek-matrix th.corner { position: sticky; left: 0; z-index: 2; text-align: left; vertical-align: bottom; padding: 6px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.peek-matrix th.col { height: 112px; width: 46px; min-width: 46px; max-width: 46px; padding: 0 0 6px; vertical-align: bottom; }
+.peek-matrix th.col span { display: block; writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 auto; max-height: 104px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.peek-matrix th.extra { vertical-align: bottom; padding: 6px 10px; font-size: 12px; text-align: right; color: var(--ink-2); }
+.peek-matrix th.rowlab { position: sticky; left: 0; background: var(--paper); z-index: 1; text-align: left; font-weight: 400; padding: 0 10px; height: 30px;
+  font-family: var(--mono); font-size: 12px; white-space: nowrap; max-width: 30ch; overflow: hidden; text-overflow: ellipsis; }
+.peek-matrix th.rowlab .rn { display: inline-block; min-width: 3.5ch; margin-right: 8px; color: var(--muted); text-align: right; font-family: var(--font); }
+.peek-matrix td { height: 30px; width: 46px; min-width: 46px; text-align: center; color: var(--ink); padding: 0 2px; }
+.peek-matrix td.z i { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: var(--rule-strong); vertical-align: middle; }
+.peek-matrix td.extra { text-align: right; padding: 0 10px; width: auto; color: var(--ink-2); background: var(--paper); }
+.peek-matrix .first { border-left: 2px solid var(--rule-strong); }
+.peek-matrix tbody tr:hover th.rowlab, .peek-matrix tbody tr:hover td.extra { background: var(--paper-2); }
+.peek-legend { margin: 6px 0 0; display: flex; align-items: center; gap: 4px; }
+.peek-dot { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: var(--rule-strong); }
+
+/* text, with its line numbers */
+pre.peek-lines { margin: 0; padding: 8px 0; max-height: 460px; overflow: auto; background: var(--paper); border: 1px solid var(--rule);
+  border-radius: var(--r-panel); font-family: var(--mono); font-size: 12.5px; line-height: 1.55; }
+pre.peek-lines .line { display: block; padding-right: 12px; white-space: pre; }
+pre.peek-lines .ln { display: inline-block; width: 6ch; margin-right: 12px; padding-right: 8px; text-align: right; color: var(--muted);
+  border-right: 1px solid var(--rule); user-select: none; }
+
+/* reads */
+ol.peek-records { margin: 0; padding: 0 0 0 3.2em; display: grid; gap: var(--s3); }
+ol.peek-records li::marker { color: var(--muted); font-size: 12px; }
+.peek-rec-head { display: flex; gap: var(--s3); align-items: baseline; flex-wrap: wrap; }
+.peek-rec-head b { font-size: 12.5px; overflow-wrap: anywhere; }
+.peek-seq { font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; word-break: break-all; color: var(--ink); letter-spacing: 0.02em; }
+.peek-qual { display: grid; gap: 2px; margin-top: 2px; }
+.peek-qual svg { width: 100%; max-width: 760px; height: 18px; display: block; }
+.peek-qual rect { fill: var(--blue); opacity: 0.75; }
+
+/* trees, keys */
+ul.peek-tree { list-style: none; margin: 0; padding: 8px 12px; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--paper);
+  max-height: 420px; overflow: auto; font-size: 13px; }
+ul.peek-tree li { display: flex; gap: var(--s3); align-items: baseline; padding: 2px 0; }
+ul.peek-tree li .mono { font-size: 12.5px; overflow-wrap: anywhere; }
+.peek-keys { padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--paper); }
+
+/* pictures: side by side when there is room */
+.peek-pictures { display: flex; flex-wrap: wrap; gap: var(--s5); align-items: flex-start; }
+.peek-pictures .peek-block { flex: 0 1 auto; max-width: 100%; }
+figure.peek-figure { margin: 0; display: grid; gap: 4px; }
+canvas.peek-image { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
+canvas.peek-image.pixelated { image-rendering: pixelated; }
+figure.peek-figure.density canvas.peek-image {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 16px 16px; }
+
+button.linklike { border: 0; background: none; padding: 0; font: inherit; color: var(--link); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-align: left; }
+button.linklike:hover { text-decoration: underline; }
+
+/* ---------------------------------------------------------------- the inventory's sheet and look-through */
+.inv-give-grid { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); gap: var(--s4); align-items: stretch; }
+.inv-drop { display: flex; align-items: center; gap: var(--s3); padding: var(--s4); border: 1.5px dashed var(--rule-strong); border-radius: var(--r-panel);
+  background: var(--paper-2); cursor: pointer; color: var(--ink-2); min-height: 84px; }
+.inv-drop svg { transform: rotate(180deg); flex: none; color: var(--blue); }
+.inv-drop:hover, .inv-drop:focus-visible { border-color: var(--blue); background: var(--wash); }
+.inv-drop.over { border-color: var(--blue); background: var(--wash-strong); }
+.inv-drop b { display: block; color: var(--ink); }
+.inv-chosen { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-height: 18px; }
+.inv-recent ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; }
+
+.inv-through-bar { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s3); flex-wrap: wrap; }
+.inv-through-grid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: var(--s5); align-items: start; }
+.inv-card { position: sticky; top: var(--s3); max-height: calc(100vh - var(--strip-h) - 48px); overflow: auto; }
+.inv-card h2 { font-size: var(--fs-lg); margin: 0 0 2px; overflow-wrap: anywhere; }
+.inv-card h3 { font-size: 13.5px; margin: 0 0 6px; }
+.inv-accs, .inv-paths { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.inv-accs li { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.inv-accs li .mono { font-size: 13px; margin-right: 2px; }
+.inv-paths a { overflow-wrap: anywhere; }
+.inv-look { min-width: 0; }
+.inv-look .peek-head h2 { font-size: var(--fs-lg); }
+.inv-nolook { max-width: 60ch; }
+
+@media (max-width: 1100px) {
+  .inv-through-grid { grid-template-columns: minmax(0, 1fr); }
+  .inv-card { position: static; max-height: none; }
+}
+
+@media (max-width: 720px) {
+  .inv-give-grid { grid-template-columns: minmax(0, 1fr); }
+  .peek-form { display: grid; grid-template-columns: 1fr 1fr; }
+  .peek-form .grow { grid-column: 1 / -1; }
+  .peek-form .btn.primary { grid-column: 1 / -1; justify-content: center; }
+  .peek-head h2 { font-size: var(--fs-lg); }
+  .peek-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .peek-matrix th.rowlab { max-width: 16ch; }
+}
+
+/* ---------------------------------------------------------------- fetch: choosing a route, watching it move */
+.fetch-routes { display: grid; gap: 6px; }
+.fetch-route { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--r-ctl);
+  background: var(--paper); cursor: pointer; }
+.fetch-route:hover { border-color: var(--rule-strong); }
+.fetch-route input { margin-top: 3px; accent-color: var(--blue); }
+.fetch-route:has(input:checked) { border-color: var(--blue); box-shadow: inset 3px 0 0 var(--blue); background: var(--wash); }
+.fetch-run { background: var(--paper-2); }
+.fetch-about { margin-top: var(--s3); max-width: 86ch; }
+.fetch-about summary { cursor: pointer; color: var(--link); font-size: var(--fs-sm); }
+.fetch-about code { font-family: var(--mono); font-size: 12.5px; }
+
+/* ---- 0.6: bases in colour, value profiles, regions, bars ---------------------------------- */
+.bases { font-family: var(--mono); letter-spacing: 0.02em; }
+.b-A { color: #1B7A3E; }
+.b-C { color: #2563A8; }
+.b-G { color: #8A5A00; }
+.b-T { color: #C4321F; }
+.b-N { color: var(--muted); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .b-A { color: #5FD08A; }
+  :root:not([data-theme="light"]) .b-C { color: #7DB0EA; }
+  :root:not([data-theme="light"]) .b-G { color: #F7CD3B; }
+  :root:not([data-theme="light"]) .b-T { color: #F27A6A; }
+}
+:root[data-theme="dark"] .b-A { color: #5FD08A; }
+:root[data-theme="dark"] .b-C { color: #7DB0EA; }
+:root[data-theme="dark"] .b-G { color: #F7CD3B; }
+:root[data-theme="dark"] .b-T { color: #F27A6A; }
+td.seqcell { max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+td.qualcell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
+.peek-table th .prof { display: block; margin-top: 3px; line-height: 0; }
+.peek-table th .prof svg rect { fill: var(--blue); opacity: 0.75; }
+.peek-table th .prof.words { line-height: 1.2; font-weight: 400; font-size: 11px; color: var(--muted); }
+.peek-region { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px var(--s3); margin: var(--s3) 0; }
+.peek-region .input { max-width: 420px; }
+.peek-region .peek-contigs { grid-column: 2; }
+.peek-region .peek-contigs .chip { cursor: pointer; font-family: var(--mono); }
+@media (max-width: 640px) { .peek-region { grid-template-columns: minmax(0, 1fr); } .peek-region .peek-contigs { grid-column: 1; } }

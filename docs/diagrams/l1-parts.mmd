@@ -1,0 +1,42 @@
+flowchart TB
+  subgraph UI["geminga_ui — the interface (Python 3, stdlib HTTP server + a page without a framework)"]
+    direction LR
+    PAGE["The page<br/>static/js: screens, WebGPU/WebGL2 renderer,<br/>EventSource on /api/events"]
+    SRV["server.py + api/*<br/>token, CSRF header, routes"]
+    SES["session.py<br/>one Workspace, datasets, jobs, bus"]
+    DOORS["Doors for agents<br/>tools.py registry →<br/>/api/tools + OpenAPI, flight.py, mcp.py"]
+    CON["console.py<br/>models: OpenAI-compatible, Anthropic"]
+  end
+  subgraph PY["geminga — the Python package (about 33,000 lines, 36 modules)"]
+    direction LR
+    VIEWS["Views and workspace<br/>view.py, workspace.py, explorer.py"]
+    READERS["Readers that obey the budget<br/>formats, tenx, stereoseq, neuro, genomics, obsm"]
+    DATA["Getting data<br/>acquire, remote, orchestrate, harmonize,<br/>mentions, lookup, topics"]
+    REC["Records<br/>journal, catalog, library, selections"]
+    STORE["Storage and devices<br/>staging, vault, codec, reserve, devices, stage"]
+  end
+  subgraph RS["geminga._core — the Rust extension (about 5,300 lines, PyO3)"]
+    direction LR
+    BUD["budget.rs<br/>Tier, Lease: the governor"]
+    RDR["reader.rs + hub.rs<br/>Parquet over object_store,<br/>HTTP Range, Hugging Face"]
+    SEQ["fastx.rs, index.rs, search.rs<br/>FASTQ/FASTA chunks, zoom index,<br/>Aho-Corasick search"]
+    GEM["gem.rs<br/>Stereo-seq GEM text"]
+    TRI["trigram.rs<br/>journal search index"]
+  end
+  PAGE <-->|"JSON, GMF1 binary frames, SSE"| SRV
+  SRV --> SES
+  SRV --> DOORS
+  SRV --> CON
+  CON --> DOORS
+  SES --> VIEWS
+  DOORS --> DATA
+  DOORS --> VIEWS
+  VIEWS --> READERS
+  READERS --> BUD
+  READERS --> RDR
+  READERS --> SEQ
+  READERS --> GEM
+  REC --> TRI
+  VIEWS --> REC
+  DATA --> READERS
+  STORE --> BUD

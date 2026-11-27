@@ -1,0 +1,40 @@
+flowchart LR
+  LIB["lib.rs (1,620 lines)<br/>#[pymodule] _core<br/>pyclasses: Dataset, BatchIterator, Budget, Lease,<br/>FastxStream, GemStream, SeqIndex, GemIndex, TrigramIndex<br/>pyfunctions: search_fastx, gem_header, gem_extent,<br/>revcomp, parse_size, human"]
+  ERR["error.rs<br/>GemingaError → PyErr<br/>Invalid→ValueError, Budget→MemoryError,<br/>Io→IOError, else RuntimeError"]
+  BUD["budget.rs<br/>Tier {Mutex+Condvar, optional FIFO}, BudgetInner {ram, vram, spill},<br/>Lease (released on Drop), parse_size, human"]
+  RDR["reader.rs<br/>RangeReader: AsyncFileReader over any ObjectStore<br/>Source, StreamOptions, MultiFileIter,<br/>describe_file, column_stats, rows_for_bytes"]
+  HUB["hub.rs<br/>datasets-server /parquet listing,<br/>StoreCache: HTTP or local ObjectStore"]
+  SRCH["search.rs<br/>prune: row groups by min/max<br/>SeqSearcher: Aho-Corasick, both strands"]
+  FX["fastx.rs<br/>FastxChunker: needletail → Arrow, by bytes"]
+  IDX["index.rs<br/>SeqIndex: buckets + checkpoints sidecar"]
+  GEM["gem.rs<br/>GemHeader, GemChunker, GemIndex, gem_extent"]
+  TRI["trigram.rs<br/>TrigramIndex: block postings, varint"]
+  RA["readahead.rs<br/>gzip inflated on its own thread,<br/>blocks ahead of the parser"]
+  LIB --> ERR
+  LIB --> BUD
+  LIB --> RDR
+  LIB --> HUB
+  LIB --> SRCH
+  LIB --> FX
+  LIB --> IDX
+  LIB --> GEM
+  LIB --> TRI
+  RDR --> BUD
+  HUB --> RDR
+  SRCH --> RDR
+  FX --> BUD
+  GEM --> BUD
+  IDX --> FX
+  FX --> RA
+  GEM --> RA
+  subgraph CRATES["What it stands on"]
+    direction TB
+    C1["arrow, parquet 59 (async, object_store)"]
+    C2["object_store 0.13 (http), reqwest (rustls), tokio"]
+    C3["pyo3 0.29, arrow-pyarrow (C Data Interface)"]
+    C4["needletail, flate2, aho-corasick, memchr"]
+  end
+  RDR -.-> C1
+  RDR -.-> C2
+  LIB -.-> C3
+  FX -.-> C4

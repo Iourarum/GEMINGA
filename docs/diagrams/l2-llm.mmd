@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph MODELS["A language model, reached however you reach it"]
+    api["a script + a model API<br/>OpenAI-compatible, Anthropic"]
+    app["an MCP app<br/>Claude Desktop, Claude Code, Cursor, Zed"]
+    con["the interface's Console"]
+    http["an agent framework<br/>HTTP + OpenAPI, Arrow Flight"]
+    chat["a chat window, no tools"]
+  end
+  subgraph LIB["geminga.llm (the library alone)"]
+    box["ToolBox(roots, allow_write, allow_network)<br/>tools(format) / call(name, args) / run(complete, messages)<br/>system_prompt()"]
+    mcp1["python -m geminga.llm mcp<br/>stdio"]
+  end
+  subgraph UI["geminga-ui (the interface)"]
+    reg["tools.py: one registry<br/>its own 12 tools + describe_file, list_datasets"]
+    mcp2["geminga-ui --mcp"]
+  end
+  txt["llms.txt<br/>python -m geminga.llm prompt"]
+  api --> box
+  app --> mcp1 --> box
+  app --> mcp2 --> reg
+  con --> reg
+  http --> reg
+  reg -->|"the two file tools"| box
+  chat --> txt
+  box --> gate{"every call:<br/>arguments checked,<br/>path under roots (symlinks followed),<br/>answer capped,<br/>failure = {error, hint}"}
+  gate --> md["metadata<br/>headers only"]
+  gate --> cat[("catalog")]
+  gate --> jr[("journal")]
+  gate --> arch["archives<br/>(allow_network)"]

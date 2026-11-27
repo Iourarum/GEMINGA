@@ -1,0 +1,33 @@
+flowchart LR
+  subgraph SRC["Where the data is"]
+    direction TB
+    A1["Archives<br/>GEO, SRA/ENA, ArrayExpress, CNGB/STOmics,<br/>Zenodo, figshare, OpenNeuro, Hugging Face, EGA, dbGaP"]
+    A2["Servers holding it<br/>HTTP Range, FTP REST, S3/GS"]
+    A3["Your disks<br/>laptop SSD, external drive, NAS"]
+    A4["Conversations<br/>a chat with Claude, Gemini, ChatGPT;<br/>a spreadsheet of wanted datasets"]
+  end
+  subgraph G["GEMINGA, under one memory budget"]
+    direction TB
+    G1["Find and price<br/>acquire, orchestrate, mentions, lookup"]
+    G2["Read in governed chunks<br/>Parquet, FASTQ, h5ad, 10x, GEF/GEM,<br/>TIFF/Zarr, NIfTI/DICOM, BAM/VCF"]
+    G3["Navigate before loading<br/>views: overview, cost, window, zoom"]
+    G4["Record<br/>journal, catalog, library, selections"]
+  end
+  subgraph OUT["Where it goes next"]
+    direction TB
+    O1["Python in-process<br/>pyarrow, polars, pandas, numpy, torch"]
+    O2["Files for other tools<br/>Parquet/Arrow harvest, OME-Zarr, CSV sheets"]
+    O3["scanpy, Seurat, squidpy<br/>after prep: QC, HVG, PCA"]
+    O4["Agents and programs<br/>HTTP + OpenAPI, Arrow Flight, MCP"]
+  end
+  A1 --> G1
+  A2 --> G2
+  A3 --> G2
+  A4 --> G1
+  G1 --> G2 --> G3
+  G3 --> G4
+  G2 --> O1
+  G3 --> O2
+  O2 --> O3
+  G1 --> O4
+  G3 --> O4

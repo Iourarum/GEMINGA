@@ -1,0 +1,21 @@
+stateDiagram-v2
+  direction LR
+  [*] --> Declared: open (a slice is reserved)
+  [*] --> Parked: open parked, or restored after a restart (nothing reserved)
+  Declared --> Resident: the open job reads the header
+  Resident --> Resident: trim (slice shrinks to 1.5 x peak, never under a fair share)
+  Resident --> Parked: park by hand, park idle, or make_room picks it (least recently used)
+  Parked --> Resident: touched (slice taken again, same window, zoom and genes)
+  Parked --> Parked: touched with no room and nobody to park (MemoryError, still parked)
+  Resident --> [*]: close
+  Parked --> [*]: close
+  note right of Resident
+    counts against the ceiling
+    a pinned dataset is never parked or trimmed
+    a dataset in the middle of a read is never chosen
+  end note
+  note right of Parked
+    reader closed, slice given back
+    place kept, listed, searchable
+    costs no RAM
+  end note

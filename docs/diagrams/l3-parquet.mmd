@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  participant Py as Python: for batch in ds.stream()
+  participant BI as BatchIterator.__next__ (lib.rs)
+  participant MF as MultiFileIter.next_batch (reader.rs)
+  participant RR as RangeReader + object_store
+  participant Net as Server (HTTP Range) or disk
+  participant B as BudgetInner "ram" tier
+  Py->>BI: next()
+  BI->>BI: py.detach — the GIL is released
+  BI->>MF: rt.block_on(next_batch())
+  MF->>B: lease.release() — the previous batch is given back
+  alt first batch of this file
+    MF->>RR: footer (cached in Dataset.metas)
+    RR->>Net: 1 suffix range, 64 KB prefetch
+    MF->>MF: batch_size = rows_for_bytes(footer, chunk_bytes)
+  end
+  MF->>B: acquire(estimated batch) — may wait for room, with nothing fetched yet
+  B-->>MF: granted → Lease
+  MF->>RR: next row group pages (projection, row groups)
+  RR->>Net: get_ranges — adjacent ranges coalesced
+  Net-->>RR: bytes
+  RR-->>MF: decoded RecordBatch
+  MF->>B: lease.adjust(real size) — surplus back, shortfall acquired
+  MF-->>BI: RecordBatch
+  BI-->>Py: to_pyarrow: Arrow C Data Interface, no copy

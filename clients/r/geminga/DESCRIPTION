@@ -1,0 +1,22 @@
+Package: geminga
+Type: Package
+Title: R Client for GEMINGA, the Memory-Budgeted Omics Explorer
+Version: 0.20.0
+Authors@R: person("GEMINGA authors", role = c("aut", "cre"), email = "maintainer@example.org")
+Description: Use GEMINGA from R. Call the tools a running 'geminga-ui' offers
+    (find datasets on this machine, look inside a file or URL, pick up the
+    datasets a chat names, check accessions against the archives, keep them in
+    a basket, group them into topics, price a fetch), read a basket as a
+    data.frame, and read what GEMINGA writes to disk without Python: the journal
+    of every piece streamed, harvest folders of regions cut for other tools, and
+    sheets of datasets.
+License: Apache License (>= 2)
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports: curl, jsonlite, utils
+Suggests: testthat (>= 3.0.0), arrow, digest, openssl
+Config/testthat/edition: 3
+URL: https://github.com/OWNER/geminga
+BugReports: https://github.com/OWNER/geminga/issues
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
